@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>King of CDS - Trade System</title>
+<style>
+  :root{
+    --bg:#0f1113; --card:#111217; --muted:#bdbdbd;
+    --accent:#00c853; --orange:#ffb300; --wa:#25D366;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:Inter,Arial,system-ui,-apple-system; background:linear-gradient(180deg,#071019,#0f1113);
+    color:#fff; -webkit-font-smoothing:antialiased; padding:18px;
+  }
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1100px;margin:0 auto 14px;}
+  h1{margin:0;font-size:22px;color:var(--accent);letter-spacing:0.6px}
+  .sub{color:var(--muted);font-size:14px}
+  .container{max-width:1100px;margin:0 auto}
+  .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.6);margin:14px 0}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .center{justify-content:center}
+  .btn{
+    border:0;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,0.5);transition:transform .14s,box-shadow .14s;
+  }
+  .btn:hover{transform:translateY(-3px)}
+  .btn-primary{background:linear-gradient(135deg,#0033ff,#001a99);color:#fff}
+  .btn-admin{background:linear-gradient(135deg,#ff3b3b,#c62828);color:#fff}
+  .btn-green{background:linear-gradient(135deg,#00e676,#00c853);color:#000}
+  .btn-yellow{background:linear-gradient(135deg,#ffb300,#ff8f00);color:#000}
+  .btn-red{background:linear-gradient(135deg,#ff5252,#ff1744);color:#fff}
+  .back{
+    background:#222;padding:8px;border-radius:10px;cursor:pointer;color:#fff;border:0;
+  }
+  /* auth inputs */
+  input[type=text],input[type=password]{
+    width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);
+    background:transparent;color:#fff;margin:8px 0;font-size:15px;
+  }
+  label{font-size:13px;color:var(--muted)}
+  /* games grid */
+  .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:12px}
+  .game{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);transition:transform .18s,box-shadow .18s;
+  }
+  .game:hover{transform:translateY(-8px);box-shadow:0 20px 45px rgba(0,0,0,0.7)}
+  .game h3{margin:0;font-size:16px}
+  .muted{color:var(--muted);font-size:13px}
+  .price{color:#ffd54f;font-weight:800}
+  .buttons-row{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;flex-wrap:wrap}
+  .whatsapp-btn{
+    background:var(--wa);color:#000;padding:8px 10px;border-radius:12px;font-weight:800;display:inline-flex;gap:8px;align-items:center;text-decoration:none;
+    box-shadow:0 6px 18px rgba(37,211,102,0.18);
+  }
+  .whatsapp-btn img{width:20px;height:20px;filter:drop-shadow(0 0 4px rgba(37,211,102,0.6))}
+  .small{font-size:13px;padding:6px 10px;border-radius:10px}
+  /* admin table */
+  table{width:100%;border-collapse:collapse;margin-top:10px;color:#fff}
+  th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:right}
+  th{background:rgba(255,255,255,0.02);font-weight:700}
+  /* footer */
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-weight:700}
+  @media (max-width:520px){
+    .games{grid-template-columns:repeat(2,1fr)}
+    header{padding:10px}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>King of CDS</h1>
+        <div class="sub">رفع وتبادل ألعاب — واتساب شغال لكل لعبة</div>
+      </div>
+      <div class="row">
+        <button id="backToHome" class="back" style="display:none">⬅</button>
+        <button id="adminBtnHeader" class="btn btn-admin" style="display:none">Admin</button>
+      </div>
+    </header>
+
+    <!-- AUTH CARD -->
+    <div id="authCard" class="card">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div style="flex:1;min-width:240px">
+          <label>اسم المستخدم</label>
+          <input id="loginUser" type="text" placeholder="اسم المستخدم">
+          <label>كلمة المرور</label>
+          <input id="loginPass" type="password" placeholder="كلمة المرور">
+          <div class="row">
+            <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+            <button class="btn" onclick="showRegister()">التسجيل</button>
+            <button class="btn btn-admin" onclick="adminLoginPrompt()">ادمن</button>
+          </div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,0.03);height:140px"></div>
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:800;margin-bottom:8px">ملاحظة:</div>
+          <div class="muted">سجل حساب علشان ترفع ألعاب أو تتبادل. لوحة الأدمن لمراجعة.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER CARD (hidden) -->
+    <div id="registerCard" class="card" style="display:none">
+      <h3>تسجيل جديد</h3>
+      <label>اسم مستخدم</label>
+      <input id="regUser" type="text" placeholder="اختر اسم مستخدم">
+      <label>كلمة مرور</label>
+      <input id="regPass" type="password" placeholder="كلمة مرور">
+      <div class="row center">
+        <button class="btn btn-primary" onclick="doRegister()">سجل الآن</button>
+        <button class="btn" onclick="showAuth()">العودة</button>
+      </div>
+    </div>
+
+    <!-- OPERATIONS CARD -->
+    <div id="opsCard" class="card" style="display:none">
+      <div class="row center">
+        <div style="text-align:center">
+          <h3>مرحبا، <span id="whoName"></span></h3>
+          <div class="muted">اختر عملية</div>
+        </div>
+      </div>
+      <div class="row center" style="margin-top:12px">
+        <button class="btn btn-primary" onclick="openUpload()">رفع لعبة</button>
+        <button class="btn btn-yellow" onclick="openTrade()">عرض التبادل</button>
+        <button class="btn" onclick="logout()">تسجيل خروج</button>
+      </div>
+    </div>
+
+    <!-- UPLOAD / TRADE MAIN -->
+    <div id="mainArea" style="display:none">
+      <div class="card" id="uploadCard" style="display:none">
+        <h3>رفع لعبة جديدة</h3>
+        <label>اسم اللعبة</label>
+        <input id="gameTitle" type="text" placeholder="مثال: FIFA 20">
+        <label>السعر (EGP)</label>
+        <input id="gamePrice" type="text" placeholder="مثال: 1200">
+        <label>رقم الهاتف (مصري بدون +20، مثال: 01012345678)</label>
+        <input id="gamePhone" type="text" placeholder="010XXXXXXXX">
+        <label>حالة اللعبة</label>
+        <input id="gameCond" type="text" placeholder="New / Used">
+        <label for="gamePhoto">صورة اللعبة</label>
+        <input id="gamePhoto" type="file" placeholder="Photo" multiple>
+        <div class="row center">
+          <button class="btn btn-green" onclick="submitUpload()">رفع</button>
+          <button class="btn" onclick="closeUpload()">الغاء</button>
+        </div>
+      </div>
+
+      <div class="card" id="tradeCard" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h3 id="tradeTitle">التبادل</h3>
+            <div class="muted">يظهر فقط ألعاب المستخدمين الآخرين (التي تحتوي على رقم)</div>
+          </div>
+          <div>
+            <button class="btn" onclick="openUpload()">رفع</button>
+            <button class="btn" onclick="showOps()">رجوع</button>
+          </div>
+        </div>
+
+        <div id="gamesGrid" class="games"></div>
+      </div>
+
+      <!-- Admin dashboard -->
+      <div id="adminCard" class="card" style="display:none">
+        <h3>لوحة الأدمن</h3>
+        <table>
+          <thead><tr><th>اللعبة</th><th>المالك</th><th>الحالة</th><th>الوقت</th><th>هاتف</th><th>معلومة</th></tr></thead>
+          <tbody id="adminTbody"></tbody>
+        </table>
+        <div class="row center" style="margin-top:12px"><button class="btn" onclick="closeAdmin()">اغلاق</button></div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="muted">Managers: Zaza, Eyad, Mostafa, Mazen</div>
+    </footer>
+  </div>
+
+<script>
+/* ---------- local state ---------- */
+let currentUser = "";
+let isAdmin = false;
+let users = JSON.parse(localStorage.getItem('users')||'[]');
+let games = JSON.parse(localStorage.getItem('games')||'[]'); // {id,title,price,owner,phone,condition,receivedBy?,tempHideFor?}
+let tradeLog = JSON.parse(localStorage.getItem('tradeLog')||'[]');
+
+/* ---------- helpers ---------- */
+function saveAll(){
+  localStorage.setItem('users', JSON.stringify(users));
+  localStorage.setItem('games', JSON.stringify(games));
+  localStorage.setItem('tradeLog', JSON.stringify(tradeLog));
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- auth UI ---------- */
+function showRegister(){ document.getElementById('authCard').style.display='none'; document.getElementById('registerCard').style.display='block'; }
+function showAuth(){ document.getElementById('registerCard').style.display='none'; document.getElementById('authCard').style.display='block'; }
+function showOps(){
+  document.getElementById('mainArea').style.display='none';
+  document.getElementById('opsCard').style.display='block';
+  document.getElementById('opsCard').scrollIntoView({behavior:'smooth'});
+  document.getElementById('backToHome').style.display='none';
+  document.getElementById('adminBtnHeader').style.display = isAdmin ? 'inline-block' : 'none';
+}
+function openMainArea(){
+  document.getElementById('authCard').style.display='none';
+  document.getElementById('registerCard').style.display='none';
+  document.getElementById('opsCard').style.display='none';
+  document.getElementById('mainArea').style.display='block';
+  document.getElementById('backToHome').style.display='inline-block';
+  document.getElementById('adminBtnHeader').style.display = isAdmin ? 'inline-block' : 'none';
+}
+
+/* ---------- auth logic ---------- */
+function doRegister(){
+  const u = document.getElementById('regUser').value.trim();
+  const p = document.getElementById('regPass').value.trim();
+  if(!u||!p){ alert('ادخل اسم وكلمة مرور'); return; }
+  if(users.find(x=>x.username===u)){ alert('اسم مستخدم موجود'); return; }
+  users.push({username:u,password:p});
+  saveAll();
+  alert('تم التسجيل ✅. ممكن تسجل دلوقتي');
+  showAuth();
+}
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(u==='admin' && p==='12345'){ isAdmin=true; currentUser='Admin'; document.getElementById('whoName').textContent='Admin'; openMainArea(); renderAdmin(); return; }
+  const found = users.find(x=>x.username===u && x.password===p);
+  if(!found){ alert(' بيانات غير صحيحة'); return; }
+  currentUser = u; isAdmin = false;
+  document.getElementById('whoName').textContent = currentUser;
+  document.getElementById('authCard').style.display='none';
+  document.getElementById('opsCard').style.display='block';
+}
+function adminLoginPrompt(){
+  const u = prompt('ادخل Admin username');
+  const p = prompt('ادخل Admin password');
+  if(u==='admin' && p==='12345'){ isAdmin=true; currentUser='Admin'; document.getElementById('whoName').textContent='Admin'; openMainArea(); renderAdmin(); }
+  else alert('خطاء في بيانات الأدمن');
+}
+function logout(){
+  currentUser=''; isAdmin=false;
+  document.getElementById('authCard').style.display='block';
+  document.getElementById('opsCard').style.display='none';
+  document.getElementById('mainArea').style.display='none';
+}
+
+/* ---------- upload / trade ---------- */
+function openUpload(){
+  if(!currentUser){ alert('سجل دخول أولاً'); return; }
+  openMainArea();
+  document.getElementById('uploadCard').style.display='block';
+  document.getElementById('tradeCard').style.display='none';
+}
+function closeUpload(){
+  document.getElementById('uploadCard').style.display='none';
+  showOps();
+}
+function submitUpload(){
+  const title = document.getElementById('gameTitle').value.trim();
+  const price = document.getElementById('gamePrice').value.trim();
+  const phone = document.getElementById('gamePhone').value.trim();
+  const cond = document.getElementById('gameCond').value.trim();
+  if(!title||!price||!phone||!cond){ alert('املأ كل الحقول'); return; }
+  // basic phone validation: Egyptian length
+  const digits = phone.replace(/\D/g,'');
+  if(!(digits.length===11 || digits.length===10)){ /* allow 010..11-digit */ }
+  const id = uid();
+  games.push({id,title,price,owner:currentUser,phone:digits,condition:cond,receivedBy:null,tempHideFor:null,uploadedAt:new Date().toLocaleString()});
+  tradeLog.push({game:title,owner:currentUser,status:'uploaded',time:new Date().toLocaleString(),phone:digits,condition:cond});
+  saveAll();
+  // clear inputs
+  document.getElementById('gameTitle').value='';document.getElementById('gamePrice').value='';document.getElementById('gamePhone').value='';document.getElementById('gameCond').value='';
+  alert('تم رفع اللعبة ✅');
+  renderAdmin();
+  showOps();
+}
+
+/* show trade */
+function openTrade(){
+  if(!currentUser){ alert('سجل دخول أولاً'); return; }
+  openMainArea();
+  document.getElementById('uploadCard').style.display='none';
+  document.getElementById('tradeCard').style.display='block';
+  renderTrade();
+}
+
+/* render trade grid */
+function renderTrade(){
+  const grid = document.getElementById('gamesGrid');
+  grid.innerHTML = '';
+  // filter: not owner, not received, has phone, not hidden for this user
+  const list = games.filter(g => g.owner !== currentUser && !g.receivedBy && g.phone && (!g.tempHideFor || g.tempHideFor !== currentUser));
+  if(list.length===0){ grid.innerHTML = '<div class="muted" style="padding:12px">لا توجد ألعاب متاحة الآن</div>'; return; }
+  list.forEach(g=>{
+    const div = document.createElement('div');
+    div.className='game';
+    div.innerHTML = `
+      <h3>${escapeHtml(g.title)}</h3>
+      <div class="muted">السعر: <span class="price">${escapeHtml(g.price)} EGP</span></div>
+      <div class="muted">المالك: ${escapeHtml(g.owner)}</div>
+      <div class="muted">الحالة: ${escapeHtml(g.condition)}</div>
+      <div class="buttons-row">
+        <a class="whatsapp-btn" href="https://wa.me/20${g.phone}?text=${encodeURIComponent('مرحبًا، أنا مهتم بتبادل لعبتك: '+g.title)}" target="_blank" title="اتفق عبر واتساب">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA">
+          واتساب
+        </a>
+        <button class="btn btn-green small" onclick="onApprove('${g.id}')">✔ موافق</button>
+        <button class="btn btn-red small" onclick="onReject('${g.id}')">✖ غير موافق</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+/* approve/reject logic */
+function onApprove(id){
+  const g = games.find(x=>x.id===id);
+  if(!g) return alert('اللعبة غير موجودة');
+  // confirm
+  const ok = confirm(`هل أنت متأكد أنك تريد تأكيد تبادل "${g.title}" مع ${g.owner} ؟`);
+  if(!ok) return;
+  g.receivedBy = currentUser;
+  tradeLog.push({game:g.title,owner:g.owner,status:'confirmed',time:new Date().toLocaleString(),phone:g.phone,condition:g.condition,by:currentUser});
+  saveAll();
+  alert('✅ تمت الموافقة والتأكيد. تم تسجيل العملية.');
+  renderTrade();
+  renderAdmin();
+}
+function onReject(id){
+  const g = games.find(x=>x.id===id);
+  if(!g) return;
+  // hide temporarily for this user
+  g.tempHideFor = currentUser;
+  saveAll();
+  alert('❌ تم رفض اللعبة — مخفية مؤقتًا من عندك.');
+  renderTrade();
+}
+
+/* admin render */
+function renderAdmin(){
+  if(!isAdmin) return;
+  document.getElementById('adminCard').style.display='block';
+  const tbody = document.getElementById('adminTbody');
+  tbody.innerHTML = '';
+  // show recent tradeLog entries (newest first)
+  [...tradeLog].reverse().forEach(t=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(t.game)}</td><td>${escapeHtml(t.owner)}</td><td>${escapeHtml(t.status)}</td><td>${escapeHtml(t.time)}</td><td>${escapeHtml(t.phone||'-')}</td><td>${escapeHtml(t.condition||'-')}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function closeAdmin(){ document.getElementById('adminCard').style.display='none'; showOps(); }
+
+/* utility */
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+/* init on load */
+(function init(){
+  // show auth
+  document.getElementById('authCard').style.display='block';
+  document.getElementById('opsCard').style.display='none';
+  document.getElementById('mainArea').style.display='none';
+  document.getElementById('backToHome').addEventListener('click', ()=>{ showOps(); });
+  document.getElementById('adminBtnHeader').addEventListener('click', ()=>{ if(isAdmin) renderAdmin(); document.getElementById('adminCard').style.display='block'; openMainArea(); });
+})();
+</script>
+</body>
+</html>
